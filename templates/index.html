@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Aircraft Detection System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #38bdf8;
+        }
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        input, button {
+            padding: 10px;
+            margin: 10px;
+        }
+        button {
+            background: #38bdf8;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        img {
+            max-width: 90%;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 2px solid #38bdf8;
+        }
+        .count {
+            font-size: 18px;
+            margin-top: 10px;
+            color: #4ade80;
+        }
+        .btn {
+            display: inline-block;
+            margin-top: 10px;
+            text-decoration: none;
+            background: #22c55e;
+            color: black;
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>✈ Aircraft Detection System</h1>
+
+    <div class="card">
+        <h3>Upload Image</h3>
+        <input type="file" id="imageInput">
+        <button onclick="uploadImage()">Detect Aircraft</button>
+
+        <div id="result"></div>
+    </div>
+
+    <a href="/webcam" class="btn">Live Webcam Detection</a>
+</div>
+
+<script>
+    function uploadImage() {
+        let input = document.getElementById("imageInput");
+        if (input.files.length === 0) {
+            alert("Please select an image");
+            return;
+        }
+
+        let formData = new FormData();
+        formData.append("file", input.files[0]);
+
+        fetch("/upload", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById("result").innerHTML = 
+                    `<img src="${data.image}">
+                     <div class="count">Detected Aircraft: ${data.count}</div>`;
+            } else {
+                alert(data.error);
+            }
+        })
+        .catch(error => console.error("Error:", error));
+    }
+</script>
+
+</body>
+</html>
